@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon Server AmneziaWG — Interface Up/Down & Dual-Stack NAT Helper
-# Version: v1.0
+# Version: v1.1
 # Invoked by bluefalcon-amneziawg.service (ExecStartPost / ExecStopPost).
 # ==============================================================================
 

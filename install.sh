@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon Server AmneziaWG — Unified Installer
-# Version: v1.0
+# Version: v1.1
 # Install Path: /opt/bluefalcon/amneziawg
 # Global Shortcut: bf-awg
 # ==============================================================================
@@ -13,7 +13,7 @@ readonly AWG_VERSION_URL="https://raw.githubusercontent.com/bluefalcon2270/bluef
 readonly INSTALL_DIR="/opt/bluefalcon/amneziawg"
 readonly BIN_CMD="/usr/local/bin/bf-awg"
 readonly PANEL_SERVICE="bluefalcon-panel"
-readonly FALLBACK_VERSION="v1.0"
+readonly FALLBACK_VERSION="v1.1"
 
 readonly GREEN='\033[0;32m'
 readonly RED='\033[0;31m'
@@ -432,13 +432,13 @@ main() {
             local sm="${BF_AWG_STEALTH:-awg31}"
             local i1m="${BF_AWG_I1_MODE:-off}"
             local i1s="${BF_AWG_I1_SNI:-www.microsoft.com}"
-            bash "${INSTALL_DIR}/core/setup_server.sh" "${p}" "${d1}" "${d2}" "${sm}" "${i1m}" "${i1s}" 0
+            bash "${INSTALL_DIR}/core/setup_server.sh" "${p}" "${d1}" "${d2}" "${sm}" "${i1m}" "${i1s}" 0 || exit 1
             if [[ "${BF_BULK_USERS:-0}" == "1" ]]; then
                 create_bulk_initial_users
             fi
         fi
     elif [[ "${already_installed}" -eq 0 ]]; then
-        bash "${INSTALL_DIR}/core/setup_server.sh" "${CHOSEN_PORT}" "${CHOSEN_DNS1}" "${CHOSEN_DNS2}" "${CHOSEN_STEALTH}" "${CHOSEN_I1_MODE}" "${CHOSEN_I1_SNI}" 0
+        bash "${INSTALL_DIR}/core/setup_server.sh" "${CHOSEN_PORT}" "${CHOSEN_DNS1}" "${CHOSEN_DNS2}" "${CHOSEN_STEALTH}" "${CHOSEN_I1_MODE}" "${CHOSEN_I1_SNI}" 0 || exit 1
     fi
 
     reload_panel_if_active

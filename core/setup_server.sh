@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon Server AmneziaWG — Dual-Stack Server Engine Installer
-# Version: v1.0
+# Version: v1.1
 # Usage: setup_server.sh [port|random] [dns1] [dns2] [stealth_mode] [i1_mode] [i1_sni] [regen_stealth]
 # ==============================================================================
 
@@ -95,9 +95,12 @@ install_awg_binaries() {
     if (( need_tools_bin == 1 )); then
         echo -e "${CYAN}[*]${NC} Building amneziawg-tools (${AWG_TOOLS_TAG})..."
         git clone --depth 1 --branch "${AWG_TOOLS_TAG}" https://github.com/amnezia-vpn/amneziawg-tools.git "${build_tmp}/tools" \
-            || git clone --depth 1 https://github.com/amnezia-vpn/amneziawg-tools.git "${build_tmp}/tools"
-        make -C "${build_tmp}/tools/src" awg
-        install -m 755 "${build_tmp}/tools/src/awg" /usr/local/bin/awg
+            || git clone --depth 1 https://github.com/amnezia-vpn/amneziawg-tools.git "${build_tmp}/tools" \
+            || { echo -e "${RED}[✖] Failed to clone amneziawg-tools.${NC}"; return 1; }
+        make -C "${build_tmp}/tools/src" wg \
+            || { echo -e "${RED}[✖] Failed to compile amneziawg-tools (awg).${NC}"; return 1; }
+        install -m 755 "${build_tmp}/tools/src/wg" /usr/local/bin/awg \
+            || { echo -e "${RED}[✖] Failed to install /usr/local/bin/awg.${NC}"; return 1; }
         echo -e "${GREEN}[✔]${NC} Installed /usr/local/bin/awg"
     fi
 
@@ -123,23 +126,33 @@ install_awg_binaries() {
                     ;;
             esac
             echo -e "${CYAN}[*]${NC} Downloading temporary Go ${GO_TOOLCHAIN_VER} (${go_arch}) to build amneziawg-go..."
-            curl -fsSL "https://go.dev/dl/go${GO_TOOLCHAIN_VER}.linux-${go_arch}.tar.gz" -o "${build_tmp}/go.tgz"
-            tar -C "${build_tmp}" -xzf "${build_tmp}/go.tgz"
+            curl -fsSL "https://go.dev/dl/go${GO_TOOLCHAIN_VER}.linux-${go_arch}.tar.gz" -o "${build_tmp}/go.tgz" \
+                || { echo -e "${RED}[✖] Failed to download Go ${GO_TOOLCHAIN_VER}.${NC}"; return 1; }
+            tar -C "${build_tmp}" -xzf "${build_tmp}/go.tgz" \
+                || { echo -e "${RED}[✖] Failed to extract Go ${GO_TOOLCHAIN_VER}.${NC}"; return 1; }
             go_bin="${build_tmp}/go/bin/go"
         fi
 
         echo -e "${CYAN}[*]${NC} Building amneziawg-go (${AWG_GO_TAG})..."
         git clone --depth 1 --branch "${AWG_GO_TAG}" https://github.com/amnezia-vpn/amneziawg-go.git "${build_tmp}/awg-go" \
-            || git clone --depth 1 https://github.com/amnezia-vpn/amneziawg-go.git "${build_tmp}/awg-go"
+            || git clone --depth 1 https://github.com/amnezia-vpn/amneziawg-go.git "${build_tmp}/awg-go" \
+            || { echo -e "${RED}[✖] Failed to clone amneziawg-go.${NC}"; return 1; }
         (
             cd "${build_tmp}/awg-go"
+            printf 'package main\n\nconst Version = "%s"\n' "${AWG_GO_TAG}" > version.go
             export GOPATH="${build_tmp}/gopath"
             export GOCACHE="${build_tmp}/gocache"
             export GOTOOLCHAIN=local
             "${go_bin}" build -trimpath -ldflags="-s -w" -o "${build_tmp}/amneziawg-go" .
-        )
-        install -m 755 "${build_tmp}/amneziawg-go" /usr/local/bin/amneziawg-go
+        ) || { echo -e "${RED}[✖] Failed to compile amneziawg-go.${NC}"; return 1; }
+        install -m 755 "${build_tmp}/amneziawg-go" /usr/local/bin/amneziawg-go \
+            || { echo -e "${RED}[✖] Failed to install /usr/local/bin/amneziawg-go.${NC}"; return 1; }
         echo -e "${GREEN}[✔]${NC} Installed /usr/local/bin/amneziawg-go"
+    fi
+
+    if [[ ! -x /usr/local/bin/awg || ! -x /usr/local/bin/amneziawg-go ]]; then
+        echo -e "${RED}[✖] Required AmneziaWG binaries missing after build.${NC}"
+        return 1
     fi
 
     rm -rf "${build_tmp}"
@@ -159,11 +172,15 @@ mkdir -p "${AWG_DIR}" "${KEYS_DIR}" "${CONFIGS_DIR}" "${MODULE_DIR}/data" /var/r
 chmod 700 "${AWG_DIR}" "${KEYS_DIR}" "${CONFIGS_DIR}"
 
 echo -e "${CYAN}[*]${NC} Preparing AmneziaWG server keypair..."
-if [[ ! -f "${KEYS_DIR}/server_private.key" ]]; then
+if [[ ! -s "${KEYS_DIR}/server_private.key" || ! -s "${KEYS_DIR}/server_public.key" ]]; then
     /usr/local/bin/awg genkey | tee "${KEYS_DIR}/server_private.key" | /usr/local/bin/awg pubkey > "${KEYS_DIR}/server_public.key"
     chmod 600 "${KEYS_DIR}/server_private.key"
 fi
-SERVER_PRIV="$(cat "${KEYS_DIR}/server_private.key")"
+SERVER_PRIV="$(tr -d '[:space:]' < "${KEYS_DIR}/server_private.key")"
+if [[ -z "${SERVER_PRIV}" ]]; then
+    echo -e "${RED}[✖] Failed to generate AmneziaWG server private key.${NC}"
+    exit 1
+fi
 
 # Detect True VPS Public IPv4 via main table (WARP-safe)
 ETH="$(ip -4 route show table main 2>/dev/null | awk '/^default/ {for(i=1;i<=NF;i++) if($i=="dev"){print $(i+1); exit}}')"

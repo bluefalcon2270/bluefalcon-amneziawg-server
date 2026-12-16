@@ -2,6 +2,13 @@
 
 All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
 
+## [v1.1] - 2026-12-16
+### Fixed
+- **Fixed `amneziawg-tools` (`awg`) Build Target & Service Startup (`core/setup_server.sh`, `install.sh`):** Corrected `make` target from `awg` to `wg` (matching `amneziawg-tools/src/Makefile`, installed as `/usr/local/bin/awg`), generated `version.go` before building `amneziawg-go`, added strict build error checks, and switched key existence check to non-empty (`-s`) so any partial `v1.0` install auto-repairs cleanly and creates initial bulk users properly.
+
+### Added
+- Added a `↻` random UDP port re-roll button next to the pre-filled random port input in the AmneziaWG Web Panel tab (`panel_plugin/templates/amneziawg.html`).
+
 ## [v1.0] - 2026-12-16
 ### Added
 - Initial standalone release of **BlueFalcon Server AmneziaWG** (`/opt/bluefalcon/amneziawg`, global CLI `bf-awg`, systemd service `bluefalcon-amneziawg`, isolated interface `awg0`, dual-stack subnet `10.99.0.0/24` + `fd99:bf:99::/64`).

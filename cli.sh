@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon Server AmneziaWG — Standalone CLI (bf-awg)
-# Version: v1.0
+# Version: v1.1
 # Install Path: /opt/bluefalcon/amneziawg
 # Global Shortcut: bf-awg
 # ==============================================================================
@@ -17,7 +17,7 @@ readonly SERVICE_NAME="bluefalcon-amneziawg"
 if [[ -f "${SCRIPT_DIR}/VERSION" ]]; then
     AWG_VERSION="$(tr -d '[:space:]' < "${SCRIPT_DIR}/VERSION")"
 else
-    AWG_VERSION="v1.0"
+    AWG_VERSION="v1.1"
 fi
 readonly AWG_VERSION
 

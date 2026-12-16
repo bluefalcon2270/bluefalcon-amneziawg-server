@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon Server AmneziaWG — Peer & Engine Operations
-# Version: v1.0
+# Version: v1.1
 # Usage:
 #   peer_ops.sh add_peer <sys_name> <ip_v4> <ip_v6>
 #   peer_ops.sh rebuild_peer <sys_name> <ip_v4> <ip_v6> [status]
