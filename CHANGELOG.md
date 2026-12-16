@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
+
+## [v1.0] - 2026-12-16
+### Added
+- Initial standalone release of **BlueFalcon Server AmneziaWG** (`/opt/bluefalcon/amneziawg`, global CLI `bf-awg`, systemd service `bluefalcon-amneziawg`, isolated interface `awg0`, dual-stack subnet `10.99.0.0/24` + `fd99:bf:99::/64`).
+- Automated userspace `amneziawg-go v3.1` + `amneziawg-tools` (`awg`) installer with isolated Go 1.25 build toolchain (zero DKMS/kernel-header failures on Debian 12/13 & Ubuntu 22.04/24.04).
+- All 3 official stealth modes selectable in CLI & Web Panel: **`AWG 3.1 (Max Stealth)`** (default), **`AWG 2.0 (Strong Stealth)`**, and **`AWG 1.5 (Universal)`**, with automatic collision-free parameter generation and 1-click regeneration.
+- Optional client-side **`I1` CPS Decoy** (`Off` default, genuine RFC 9001 **QUIC Initial + Custom SNI** generator, and **STUN / WebRTC**) updatable without restarting the server.
+- Random free UDP port picker (`10000–60000`) with cross-tool UDP conflict checks against WireGuard, OpenVPN, 3X-UI, and live sockets.
+- Full User Manager, Pause/Resume, hourly expiry cron, CLI one-time HTTP download link + terminal QR codes, and drop-in **BlueFalcon Web Panel** plugin (`/amneziawg`) with live traffic stats and large scannable QR modal.
