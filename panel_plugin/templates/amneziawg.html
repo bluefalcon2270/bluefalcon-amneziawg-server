@@ -136,7 +136,7 @@
 
     <!-- Users Table -->
     <div class="material-card overflow-hidden">
-        <div class="px-6 py-4 border-b border-[#2C2C2E] flex items-center justify-between">
+        <div class="px-4 sm:px-6 py-4 border-b border-[#2C2C2E] flex flex-col sm:flex-row sm:items-center justify-between gap-1">
             <h3 class="text-base font-bold text-white">AmneziaWG Users ({{ peers|length }})</h3>
             <span class="text-xs text-gray-400">Scan QR in AmneziaVPN / AmneziaWG app or download .conf</span>
         </div>
@@ -144,35 +144,37 @@
             <table class="w-full text-left text-sm">
                 <thead class="bg-[#141416] text-[11px] uppercase tracking-wider text-gray-400 border-b border-[#2C2C2E]">
                     <tr>
-                        <th class="px-5 py-3">User</th>
-                        <th class="px-4 py-3">Tunnel IP</th>
-                        <th class="px-4 py-3">Status</th>
-                        <th class="px-4 py-3">Traffic (↓ / ↑)</th>
-                        <th class="px-4 py-3">Expires</th>
-                        <th class="px-5 py-3 text-right">Actions</th>
+                        <th class="px-4 sm:px-5 py-3 whitespace-nowrap">User</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Tunnel IP</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Status</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Traffic (↓ / ↑)</th>
+                        <th class="px-4 py-3 whitespace-nowrap">Expires</th>
+                        <th class="px-4 sm:px-5 py-3 text-right whitespace-nowrap">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#2C2C2E]">
                     {% for p in peers %}
                     {% set t = traffic.get(p.system_name, {}) %}
                     <tr class="hover:bg-[#222225]/60">
-                        <td class="px-5 py-3.5 font-semibold text-white">
-                            <span id="dot-{{ p.system_name }}" class="inline-block w-2 h-2 rounded-full mr-2 {% if t.get('online') %}bg-[#81C995]{% else %}bg-gray-600{% endif %}"></span>
-                            {{ p.display_name }}
+                        <td class="px-4 sm:px-5 py-3.5 font-semibold text-white whitespace-nowrap">
+                            <span class="inline-flex items-center gap-2">
+                                <span id="dot-{{ p.system_name }}" class="w-2 h-2 rounded-full shrink-0 {% if t.get('online') %}bg-[#81C995]{% else %}bg-gray-600{% endif %}"></span>
+                                <span>{{ p.display_name }}</span>
+                            </span>
                         </td>
-                        <td class="px-4 py-3.5 font-mono text-xs text-gray-300">{{ p.ip_v4 }}</td>
-                        <td class="px-4 py-3.5">
+                        <td class="px-4 py-3.5 font-mono text-xs text-gray-300 whitespace-nowrap">{{ p.ip_v4 }}</td>
+                        <td class="px-4 py-3.5 whitespace-nowrap">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {% if p.status == 'active' %}bg-[#14331C] text-[#81C995]{% else %}bg-[#332700] text-[#FDE293]{% endif %}">
                                 {{ 'Active' if p.status == 'active' else 'Paused' }}
                             </span>
                         </td>
-                        <td class="px-4 py-3.5 font-mono text-xs text-gray-300" id="traf-{{ p.system_name }}">
+                        <td class="px-4 py-3.5 font-mono text-xs text-gray-300 whitespace-nowrap" id="traf-{{ p.system_name }}">
                             {{ (t.get('down', 0)) | awg_bytes }} / {{ (t.get('up', 0)) | awg_bytes }}
                         </td>
-                        <td class="px-4 py-3.5 text-xs text-gray-400">
+                        <td class="px-4 py-3.5 text-xs text-gray-400 whitespace-nowrap">
                             {% if p.exp_ts <= 0 %}Unlimited{% elif p.exp_ts <= now_ts %}<span class="text-[#F28B82]">Expired</span>{% else %}{{ ((p.exp_ts - now_ts) // 86400) + 1 }}d{% endif %}
                         </td>
-                        <td class="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                        <td class="px-4 sm:px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                             <button type="button" onclick="openAwgQr('{{ p.system_name }}', '{{ p.display_name }}')" class="px-2.5 py-1 rounded-lg bg-[#1A2B4C] hover:bg-[#243B6B] text-[#A8C7FA] text-xs font-bold">QR</button>
                             <a href="/amneziawg/download/{{ p.system_name }}" class="inline-block px-2.5 py-1 rounded-lg bg-[#2C2C2E] hover:bg-[#3A3A3C] text-gray-200 text-xs font-bold">.conf</a>
                             <button type="button" onclick="toggleAwgUser('{{ p.system_name }}')" class="px-2.5 py-1 rounded-lg bg-[#2C2C2E] hover:bg-[#3A3A3C] text-gray-200 text-xs font-bold">{{ 'Pause' if p.status == 'active' else 'Resume' }}</button>

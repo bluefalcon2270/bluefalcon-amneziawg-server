@@ -2,6 +2,10 @@
 
 All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
 
+## [v1.2] - 2026-12-16
+### Changed
+- **Mobile-Responsive Users Table & Card Header (`panel_plugin/templates/amneziawg.html`):** Stacked the `AmneziaWG Users (N)` heading and `Scan QR in AmneziaVPN / AmneziaWG app or download .conf` helper cleanly on mobile screens, kept online dots aligned inline with usernames (`inline-flex items-center gap-2`), and prevented awkward multi-line wrapping on headers, tunnel IPs, and traffic counters.
+
 ## [v1.1] - 2026-12-16
 ### Fixed
 - **Fixed `amneziawg-tools` (`awg`) Build Target & Service Startup (`core/setup_server.sh`, `install.sh`):** Corrected `make` target from `awg` to `wg` (matching `amneziawg-tools/src/Makefile`, installed as `/usr/local/bin/awg`), generated `version.go` before building `amneziawg-go`, added strict build error checks, and switched key existence check to non-empty (`-s`) so any partial `v1.0` install auto-repairs cleanly and creates initial bulk users properly.
