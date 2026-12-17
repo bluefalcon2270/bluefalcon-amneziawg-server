@@ -2,6 +2,13 @@
 
 All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
 
+## [v1.9] - 2026-12-17
+### Added
+- **Bulk User Creation API (`panel_plugin/routes.py`):** Added `POST /amneziawg/api/peers/bulk` to batch-create 1–100 AmneziaWG users anytime after installation.
+
+### Changed
+- **Unified Top Hero Card, Stealth Details Popover, Settings Modal & `+ Add Users` Popup (`panel_plugin/templates/amneziawg.html`):** Moved secondary stealth readouts (`Junk Packets`, `Padding S1–S4`, `Anti-AI Shield`, `Interface`) into a hover/tap `ⓘ` Details popover, combined service status and Start/Stop into one pulsing pill beside a `⚙` Settings popup (config + I1 Decoy + Danger Zone `Remove AmneziaWG`), and replaced the permanent inline Add User box with a `+ Add Users` popup supporting Single and Bulk creation.
+
 ## [v1.8] - 2026-12-17
 ### Fixed
 - **WARP Coexistence (`core/setup_server.sh`, `install.sh`):** Added `FwMark = 51820` to `/etc/amnezia/amneziawg/awg0.conf` (and auto-patched existing installs + live `awg0` sockets on update) so AmneziaWG handshakes reply cleanly via native `eth0` while client internet traffic routes through Cloudflare WARP.

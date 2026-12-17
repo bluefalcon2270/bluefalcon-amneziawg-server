@@ -256,3 +256,9 @@ def test_manifest_and_panel_mount(tmp_path: Path):
     i1_res = client.post("/amneziawg/api/i1", json={"i1_mode": "quic", "i1_sni": "www.microsoft.com"})
     assert i1_res.status_code == 200
     assert i1_res.get_json()["i1_mode"] == "quic"
+
+    # Bulk peer creation creates multiple sequentially numbered peers
+    bulk = client.post("/amneziawg/api/peers/bulk", json={"prefix": "Team", "count": 3, "exp_days": 30})
+    assert bulk.status_code == 200
+    bdata = bulk.get_json()
+    assert bdata["ok"] is True and bdata["created"] == ["Team1", "Team2", "Team3"]

@@ -239,6 +239,57 @@ def create_blueprint(app: Flask) -> Blueprint:
 
         return jsonify({"ok": True, "peer": db_mod.get_peer(peer["system_name"], db_path=db_path)})
 
+    @bp.route("/api/peers/bulk", methods=["POST"])
+    @login_required
+    def api_peers_bulk():
+        payload = request.get_json(silent=True) or request.form
+        prefix = str(payload.get("prefix") or "User").strip()
+        if not db_mod.VALID_NAME_RE.match(prefix):
+            return jsonify({"ok": False, "error": "Invalid prefix. Use only letters, numbers, '-' or '_'."}), 400
+        try:
+            count = int(payload.get("count") or 5)
+            if not (1 <= count <= 100):
+                raise ValueError
+        except ValueError:
+            return jsonify({"ok": False, "error": "Count must be between 1 and 100."}), 400
+        try:
+            exp_days = max(0, min(3650, int(payload.get("exp_days") or 0)))
+        except ValueError:
+            exp_days = 0
+
+        existing = {p["system_name"].lower() for p in db_mod.list_peers(db_path)}
+        created: list[str] = []
+        idx = 1
+        while len(created) < count and idx < 10000:
+            cand = f"{prefix}{idx}"
+            idx += 1
+            if cand.lower() in existing:
+                continue
+            try:
+                peer = db_mod.add_peer(cand, exp_days=exp_days, db_path=db_path)
+            except (ValueError, RuntimeError):
+                break
+            existing.add(peer["system_name"].lower())
+            if PEER_OPS.is_file() and Path("/etc/amnezia/amneziawg/awg0.conf").is_file():
+                res = subprocess.run(
+                    ["bash", str(PEER_OPS), "add_peer", peer["system_name"], peer["ip_v4"], peer["ip_v6"]],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                if res.returncode != 0:
+                    db_mod.delete_peer(peer["system_name"], db_path=db_path)
+                    continue
+                for line in (res.stdout or "").splitlines():
+                    if line.startswith("PUBKEY="):
+                        db_mod.set_peer_pub_key(
+                            peer["system_name"], line.split("=", 1)[1].strip(), db_path=db_path
+                        )
+                        break
+            created.append(peer["system_name"])
+
+        return jsonify({"ok": True, "created": created, "count": len(created)})
+
     @bp.route("/api/toggle/<system_name>", methods=["POST"])
     @login_required
     def api_toggle(system_name: str):
