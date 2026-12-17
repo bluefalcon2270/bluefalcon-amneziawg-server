@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon Server AmneziaWG — Unified Installer
-# Version: v1.9
+# Version: v1.10
 # Install Path: /opt/bluefalcon/amneziawg
 # Global Shortcut: bf-awg
 # ==============================================================================
@@ -335,16 +335,17 @@ create_bulk_initial_users() {
     local prefix="${BF_BULK_PREFIX:-User}"
     local days="${BF_BULK_DAYS:-30}"
     local count="${BF_BULK_COUNT:-5}"
+    local gb="${BF_BULK_DATA_GB:-0}"
 
-    echo -e "${CYAN}[*]${NC} Creating ${count} initial AmneziaWG user(s) (${prefix}1..${prefix}${count}, ${days}d)..."
+    echo -e "${CYAN}[*]${NC} Creating ${count} initial AmneziaWG user(s) (${prefix}1..${prefix}${count}, ${days}d, ${gb} GB)..."
     local i uname u_v4 u_v6 peer_out pubkey created=0
     for (( i = 1; i <= count; i++ )); do
         uname="${prefix}${i}"
-        peer_out="$(cd "${INSTALL_DIR}" && python3 - "${uname}" "${days}" <<'PY'
+        peer_out="$(cd "${INSTALL_DIR}" && python3 - "${uname}" "${days}" "${gb}" <<'PY'
 import sys
 from core.db import add_peer
 try:
-    p = add_peer(sys.argv[1], exp_days=int(sys.argv[2]))
+    p = add_peer(sys.argv[1], exp_days=int(sys.argv[2]), data_limit_gb=float(sys.argv[3]))
     print(f"{p['system_name']}|{p['ip_v4']}|{p['ip_v6']}")
 except Exception:
     sys.exit(1)
@@ -429,6 +430,10 @@ main() {
     check_os
     ensure_dependencies
     install_or_update_repo
+    if [[ "${already_installed}" -eq 1 ]] && command -v crontab >/dev/null 2>&1; then
+        (crontab -l 2>/dev/null | grep -v "bluefalcon/amneziawg" || true; \
+         echo "* * * * * cd ${INSTALL_DIR} && python3 -m core.expiry >/dev/null 2>&1") | crontab - || true
+    fi
 
     if [[ "${BF_NONINTERACTIVE:-0}" == "1" ]]; then
         if [[ "${BF_SKIP_ENGINE_SETUP:-0}" != "1" ]]; then

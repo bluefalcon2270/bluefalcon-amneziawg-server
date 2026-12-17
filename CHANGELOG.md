@@ -2,6 +2,13 @@
 
 All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
 
+## [v1.10] - 2026-12-17
+### Added
+- **Per-User Data Limits & 1-Minute Enforcer (`core/db.py`, `core/expiry.py`, `core/service.py`, `core/setup_server.sh`, `install.sh`, `panel_plugin/routes.py`):** Added `data_limit_bytes`, live byte checkpoints (`live_rx`/`live_tx`), and `pause_reason` columns with automatic SQLite migration, `BF_BULK_DATA_GB` initial bulk support, `POST /amneziawg/api/peers/<name>/limits` & `/reset-traffic` endpoints, and a 1-minute cron enforcer that pauses users on expiry or quota exhaustion (3X-UI style) with `Quota Reached` / `Expired` badges.
+
+### Changed
+- **Single-Line `Users` Header, `Bulk Create` Toggle & Consistent Terminology (`panel_plugin/templates/amneziawg.html`):** Fixed mobile header wrapping via `.bf-card-row-head` (`Users (N)` + `+ Add User` always on one line), replaced the 2-tab Single/Bulk switch with a clean **Bulk Create** toggle inside the Add User popup (plus `Data Limit (GB)` field), added traffic quota progress bars + **Edit Limits** / **Reset Traffic** row actions, and standardized `Client` / `peer` labels to `User` / `Users`.
+
 ## [v1.9] - 2026-12-17
 ### Added
 - **Bulk User Creation API (`panel_plugin/routes.py`):** Added `POST /amneziawg/api/peers/bulk` to batch-create 1–100 AmneziaWG users anytime after installation.

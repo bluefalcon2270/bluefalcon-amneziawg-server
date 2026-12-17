@@ -228,7 +228,7 @@ fi
 
 if command -v crontab >/dev/null 2>&1; then
     (crontab -l 2>/dev/null | grep -v "bluefalcon/amneziawg" || true; \
-     echo "0 * * * * cd ${MODULE_DIR} && python3 -m core.expiry >/dev/null 2>&1") | crontab -
+     echo "* * * * * cd ${MODULE_DIR} && python3 -m core.expiry >/dev/null 2>&1") | crontab -
 fi
 
 # Preserve existing users in awg0.conf and regenerate their .conf files with updated Port/DNS/Stealth/I1

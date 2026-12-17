@@ -19,13 +19,16 @@ sys.path.insert(0, str(AWG_REPO))
 from core.db import (
     add_peer,
     delete_peer,
+    get_peer,
     get_settings,
     init_db,
     list_peers,
     next_default_username,
     regenerate_stealth_in_db,
+    reset_peer_traffic,
     toggle_peer_status,
     update_i1_in_db,
+    update_peer_limits,
 )
 from core.expiry import enforce_expiries
 from core.ports import check_udp_port_conflict, pick_random_free_udp_port
@@ -114,9 +117,18 @@ def test_isolated_db_allocation_dump_parser_and_expiry(tmp_path: Path):
     assert toggle_peer_status("User1", db_path=db) == "paused"
     assert toggle_peer_status("User1", db_path=db) == "active"
 
-    # Expiry enforcement
-    expired = enforce_expiries(db_path=db, now_ts=int(time.time()) + 31 * 86400)
+    # Expiry & quota enforcement
+    expired = enforce_expiries(db_path=db, now_ts=int(time.time()) + 31 * 86400, apply_awg=False, live_dump={})
     assert expired == ["User1"]
+    assert get_peer("User1", db)["pause_reason"] == "expired"
+    p3 = add_peer("User3", pub_key="PUBKEY_C", exp_days=0, data_limit_gb=1, db_path=db)
+    q_paused = enforce_expiries(db_path=db, apply_awg=False, live_dump={"PUBKEY_C": {"rx": 2 * 1024**3, "tx": 0}})
+    assert q_paused == [p3["system_name"]]
+    assert get_peer(p3["system_name"], db)["pause_reason"] == "quota"
+    assert reset_peer_traffic(p3["system_name"], cur_live_rx=2 * 1024**3, cur_live_tx=0, db_path=db) is True
+    assert get_peer(p3["system_name"], db)["pause_reason"] == ""
+    upd = update_peer_limits("User1", data_limit_gb=50, exp_days=30, db_path=db)
+    assert upd["data_limit_bytes"] == 50 * 1024**3 and upd["pause_reason"] == ""
 
     # Dump parser
     dump = "PRIV\tPUB\t44321\toff\nPUBKEY_A\tPSK\t1.2.3.4:555\t10.99.0.2/32\t1700000000\t1234\t5678\t25\n"
@@ -125,7 +137,7 @@ def test_isolated_db_allocation_dump_parser_and_expiry(tmp_path: Path):
     assert parsed["PUBKEY_A"]["tx"] == 5678
 
     assert delete_peer("User2", db_path=db) is True
-    assert len(list_peers(db)) == 1
+    assert len(list_peers(db)) == 2
 
 
 def test_ports_conflict_detection_and_random_picker(tmp_path: Path):
@@ -257,8 +269,12 @@ def test_manifest_and_panel_mount(tmp_path: Path):
     assert i1_res.status_code == 200
     assert i1_res.get_json()["i1_mode"] == "quic"
 
-    # Bulk peer creation creates multiple sequentially numbered peers
-    bulk = client.post("/amneziawg/api/peers/bulk", json={"prefix": "Team", "count": 3, "exp_days": 30})
+    # Bulk peer creation creates multiple sequentially numbered peers with data_limit_gb
+    bulk = client.post("/amneziawg/api/peers/bulk", json={"prefix": "Team", "count": 3, "exp_days": 30, "data_limit_gb": 10})
     assert bulk.status_code == 200
     bdata = bulk.get_json()
     assert bdata["ok"] is True and bdata["created"] == ["Team1", "Team2", "Team3"]
+    lim = client.post("/amneziawg/api/peers/Team1/limits", json={"data_limit_gb": 40, "exp_days": 15})
+    assert lim.status_code == 200 and lim.get_json()["user"]["data_limit_bytes"] == 40 * 1024**3
+    rst = client.post("/amneziawg/api/peers/Team1/reset-traffic")
+    assert rst.status_code == 200
