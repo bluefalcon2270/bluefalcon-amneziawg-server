@@ -8,9 +8,15 @@
 
     {% if awg and awg.is_installed == 1 %}
     <!-- Active Engine & Stealth Summary Card -->
-    <div class="material-card p-5 sm:p-6 space-y-5">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-2.5">
+    <div class="material-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 lg:gap-4">
+            <div class="space-y-2.5 lg:space-y-0 lg:flex lg:items-center lg:gap-3 min-w-0">
+                <div class="bf-card-head-row lg:w-auto">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400 lg:hidden">AmneziaWG Server</span>
+                        <button type="button" class="bf-info-tip" data-tip-title="AmneziaWG Stealth VPN" data-tip="Uses junk packets, header obfuscation, and optional QUIC/STUN decoys to bypass deep-packet inspection while staying isolated on awg0." aria-label="Info about AmneziaWG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
+                    </div>
+                </div>
                 <div class="bf-meta-strip">
                     <span class="bf-meta-chip {{ 'is-ok' if awg_running else 'is-off' }}">
                         <span class="bf-meta-dot {{ 'bg-[#81C995]' if awg_running else 'bg-[#F28B82]' }}"></span>
@@ -30,18 +36,24 @@
                         <span class="bf-meta-v">{{ 'QUIC (' ~ awg.i1_sni ~ ')' if awg.i1_mode == 'quic' else ('STUN' if awg.i1_mode == 'stun' else 'Off') }}</span>
                     </span>
                 </div>
-                <button type="button" class="bf-info-tip" data-tip-title="AmneziaWG Stealth VPN" data-tip="Uses junk packets, header obfuscation, and optional QUIC/STUN decoys to bypass deep-packet inspection while staying isolated on awg0." aria-label="Info about AmneziaWG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
             </div>
 
-            <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="toggleAwgService()" class="px-4 py-2 rounded-xl {{ 'bg-[#2C2C2E] hover:bg-[#3A3A3C] border border-[#3A3A3C] text-gray-100' if awg_running else 'bg-[#14331C] hover:bg-[#1B4526] border border-[#81C995]/40 text-[#81C995]' }} text-xs font-bold transition">
-                    {{ 'Stop' if awg_running else 'Start' }}
-                </button>
-                <button type="button" onclick="document.getElementById('awg-settings-panel').classList.toggle('hidden')" class="px-4 py-2 rounded-xl bg-[#243B6B] hover:bg-[#2F4C87] text-white text-xs font-bold border border-[#3B5998] transition">
+            <div class="bf-action-bar shrink-0">
+                <div class="bf-bar-sec-wrap">
+                    <button type="button" class="bf-bar-more-btn" aria-expanded="false" aria-label="AmneziaWG actions" title="AmneziaWG actions">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                    </button>
+                    <div class="bf-bar-sec-group">
+                        <button type="button" onclick="toggleAwgService()" class="bf-bar-sec px-4 py-2 rounded-xl {{ 'bg-[#2C2C2E] hover:bg-[#3A3A3C] border border-[#3A3A3C] text-gray-100' if awg_running else 'bg-[#14331C] hover:bg-[#1B4526] border border-[#81C995]/40 text-[#81C995]' }} text-xs font-bold transition">
+                            {{ 'Stop' if awg_running else 'Start' }}
+                        </button>
+                        <button type="button" onclick="purgeAwg()" class="bf-bar-sec px-4 py-2 rounded-xl bg-[#3B1A1A] hover:bg-[#522424] text-[#F28B82] text-xs font-bold transition">
+                            Remove AmneziaWG
+                        </button>
+                    </div>
+                </div>
+                <button type="button" onclick="document.getElementById('awg-settings-panel').classList.toggle('hidden')" class="bf-bar-primary px-4 py-2 rounded-xl bg-[#243B6B] hover:bg-[#2F4C87] text-white text-xs font-bold border border-[#3B5998] transition">
                     AmneziaWG Settings
-                </button>
-                <button type="button" onclick="purgeAwg()" class="px-4 py-2 rounded-xl bg-[#3B1A1A] hover:bg-[#522424] text-[#F28B82] text-xs font-bold transition">
-                    Remove AmneziaWG
                 </button>
             </div>
         </div>
@@ -121,7 +133,7 @@
                     <input type="text" name="i1_sni" value="{{ awg.i1_sni or 'www.microsoft.com' }}" placeholder="www.microsoft.com" class="w-full px-3 py-2 rounded-xl font-mono text-xs">
                 </div>
                 <div class="md:col-span-2">
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#81C995] hover:bg-[#6BB880] text-[#0F0F11] text-xs font-bold">Apply I1 to Client Configs</button>
+                    <button type="submit" class="w-full md:w-auto px-4 py-2 rounded-xl bg-[#81C995] hover:bg-[#6BB880] text-[#0F0F11] text-xs font-bold text-center">Apply I1 to Client Configs</button>
                 </div>
             </form>
         </div>
@@ -139,7 +151,7 @@
                 <label class="block text-xs text-gray-400 mb-1">Expiry Days (0 = Unlimited)</label>
                 <input type="number" name="exp_days" value="0" min="0" max="3650" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm">
             </div>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#A8C7FA] hover:bg-[#8AB4F8] text-[#0F0F11] font-bold text-sm transition">+ Create User</button>
+            <button type="submit" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#A8C7FA] hover:bg-[#8AB4F8] text-[#0F0F11] font-bold text-sm transition text-center whitespace-nowrap">+ Create User</button>
         </form>
     </div>
 

@@ -2,6 +2,10 @@
 
 All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
 
+## [v1.7] - 2026-12-17
+### Changed
+- **Mobile-Polished Top Card & Action Buttons (`panel_plugin/templates/amneziawg.html`):** Anchored `ⓘ` cleanly in the mobile card header above the 2-column `.bf-meta-strip` stat grid, wired `Stop`/`Start`, `AmneziaWG Settings`, and `Remove AmneziaWG` into the global `.bf-action-bar` previewer, and made `+ Create User` and `Apply I1` full-width centered on mobile.
+
 ## [v1.6] - 2026-12-17
 ### Changed
 - **Short Header Title (`panel_plugin/templates/amneziawg.html`):** Shortened panel header title from `AmneziaWG Stealth VPN` to `AmneziaWG` for consistency across the suite.
