@@ -134,56 +134,79 @@
         </form>
     </div>
 
-    <!-- Users Table -->
+    <!-- 3X-UI-Style Users Table -->
     <div class="material-card overflow-hidden">
-        <div class="px-4 sm:px-6 py-4 border-b border-[#2C2C2E] flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-            <h3 class="text-base font-bold text-white">AmneziaWG Users ({{ peers|length }})</h3>
-            <span class="text-xs text-gray-400">Scan QR in AmneziaVPN / AmneziaWG app or download .conf</span>
+        <div class="px-5 py-3.5 border-b border-[#2C2C2E] flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <h3 class="text-sm font-bold text-white">Clients ({{ peers|length }})</h3>
+                <button type="button" class="bf-info-tip" data-tip-title="AmneziaWG Clients" data-tip="Scan the QR code in AmneziaVPN / AmneziaWG or download the .conf file. Flip Enabled to pause or resume access." aria-label="Info about AmneziaWG Clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
+            </div>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-[#141416] text-[11px] uppercase tracking-wider text-gray-400 border-b border-[#2C2C2E]">
-                    <tr>
-                        <th class="px-4 sm:px-5 py-3 whitespace-nowrap">User</th>
-                        <th class="px-4 py-3 whitespace-nowrap">Tunnel IP</th>
-                        <th class="px-4 py-3 whitespace-nowrap">Status</th>
-                        <th class="px-4 py-3 whitespace-nowrap">Traffic (↓ / ↑)</th>
-                        <th class="px-4 py-3 whitespace-nowrap">Expires</th>
-                        <th class="px-4 sm:px-5 py-3 text-right whitespace-nowrap">Actions</th>
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="text-[11px] font-bold uppercase tracking-wider text-gray-400 border-b border-[#2C2C2E]">
+                        <th class="py-3.5 px-4 whitespace-nowrap">Actions</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Enabled</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Online</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap">Client</th>
+                        <th class="py-3.5 px-4 text-right whitespace-nowrap">Traffic</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Speed</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Duration</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#2C2C2E]">
                     {% for p in peers %}
                     {% set t = traffic.get(p.system_name, {}) %}
-                    <tr class="hover:bg-[#222225]/60">
-                        <td class="px-4 sm:px-5 py-3.5 font-semibold text-white whitespace-nowrap">
-                            <span class="inline-flex items-center gap-2">
-                                <span id="dot-{{ p.system_name }}" class="w-2 h-2 rounded-full shrink-0 {% if t.get('online') %}bg-[#81C995]{% else %}bg-gray-600{% endif %}"></span>
-                                <span>{{ p.display_name }}</span>
+                    {% set tot_bytes = (t.get('down', 0) or 0) + (t.get('up', 0) or 0) %}
+                    <tr class="hover:bg-[#1F1F22]/70 transition-colors">
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <div class="bf-act-group">
+                                <button type="button" onclick="openAwgQr('{{ p.system_name }}', '{{ p.display_name }}')" class="bf-act-icon-btn" title="Show QR Code" aria-label="Show QR Code">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h7"/></svg>
+                                </button>
+                                <a href="/amneziawg/download/{{ p.system_name }}" class="bf-act-icon-btn" title="Download .conf" aria-label="Download config">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                </a>
+                                <button type="button" onclick="deleteAwgUser('{{ p.system_name }}')" class="bf-act-icon-btn danger" title="Delete User" aria-label="Delete User">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <button type="button" id="awg-toggle-{{ p.system_name }}" onclick="toggleAwgUser('{{ p.system_name }}')" class="scroll-toggle {{ 'on' if p.status == 'active' else 'off' }}" aria-label="Enable or pause user">
+                                <span class="thumb"></span>
+                            </button>
+                        </td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <span id="awg-online-{{ p.system_name }}" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold {% if t.get('online') %}bg-[#14331C] text-[#81C995]{% else %}bg-[#2C2C2E] text-gray-400{% endif %}">
+                                <span class="w-1.5 h-1.5 rounded-full {% if t.get('online') %}bg-[#81C995]{% else %}bg-gray-500{% endif %}"></span>
+                                {{ 'Online' if t.get('online') else 'Offline' }}
                             </span>
                         </td>
-                        <td class="px-4 py-3.5 font-mono text-xs text-gray-300 whitespace-nowrap">{{ p.ip_v4 }}</td>
-                        <td class="px-4 py-3.5 whitespace-nowrap">
-                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold {% if p.status == 'active' %}bg-[#14331C] text-[#81C995]{% else %}bg-[#332700] text-[#FDE293]{% endif %}">
-                                {{ 'Active' if p.status == 'active' else 'Paused' }}
-                            </span>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <div class="font-bold text-gray-100 leading-tight">{{ p.display_name }}</div>
+                            <div class="text-gray-500 font-mono text-[11px] mt-0.5">{{ p.ip_v4 }}</div>
                         </td>
-                        <td class="px-4 py-3.5 font-mono text-xs text-gray-300 whitespace-nowrap" id="traf-{{ p.system_name }}">
-                            {{ (t.get('down', 0)) | awg_bytes }} / {{ (t.get('up', 0)) | awg_bytes }}
+                        <td class="py-3 px-4 text-right font-mono text-xs font-bold text-gray-100 whitespace-nowrap" id="traf-{{ p.system_name }}">
+                            {{ tot_bytes | awg_bytes }}
                         </td>
-                        <td class="px-4 py-3.5 text-xs text-gray-400 whitespace-nowrap">
-                            {% if p.exp_ts <= 0 %}Unlimited{% elif p.exp_ts <= now_ts %}<span class="text-[#F28B82]">Expired</span>{% else %}{{ ((p.exp_ts - now_ts) // 86400) + 1 }}d{% endif %}
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            <span id="awg-speed-{{ p.system_name }}" class="bf-speed-pill idle">—</span>
                         </td>
-                        <td class="px-4 sm:px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                            <button type="button" onclick="openAwgQr('{{ p.system_name }}', '{{ p.display_name }}')" class="px-2.5 py-1 rounded-lg bg-[#1A2B4C] hover:bg-[#243B6B] text-[#A8C7FA] text-xs font-bold">QR</button>
-                            <a href="/amneziawg/download/{{ p.system_name }}" class="inline-block px-2.5 py-1 rounded-lg bg-[#2C2C2E] hover:bg-[#3A3A3C] text-gray-200 text-xs font-bold">.conf</a>
-                            <button type="button" onclick="toggleAwgUser('{{ p.system_name }}')" class="px-2.5 py-1 rounded-lg bg-[#2C2C2E] hover:bg-[#3A3A3C] text-gray-200 text-xs font-bold">{{ 'Pause' if p.status == 'active' else 'Resume' }}</button>
-                            <button type="button" onclick="deleteAwgUser('{{ p.system_name }}')" class="px-2.5 py-1 rounded-lg bg-[#3B1A1A] hover:bg-[#522424] text-[#F28B82] text-xs font-bold">Delete</button>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">
+                            {% if p.exp_ts <= 0 %}
+                                <span class="bf-dur-pill" title="Unlimited">∞</span>
+                            {% elif p.exp_ts <= now_ts %}
+                                <span class="bf-dur-pill expired">Expired</span>
+                            {% else %}
+                                <span class="bf-dur-pill">{{ ((p.exp_ts - now_ts) // 86400) + 1 }}d</span>
+                            {% endif %}
                         </td>
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="6" class="px-5 py-8 text-center text-gray-500 text-sm">No AmneziaWG users created yet. Use the form above to add your first user.</td>
+                        <td colspan="7" class="px-5 py-8 text-center text-gray-500 text-sm">No AmneziaWG clients yet. Use the form above to add your first user.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -268,7 +291,12 @@ function rollAwgPort(id) {
 }
 
 function showAwgAlert(msg, ok) {
+    if (typeof window.bfToast === 'function') {
+        window.bfToast(msg, ok ? 'success' : 'error');
+        return;
+    }
     const el = document.getElementById('awg-alert');
+    if (!el) return;
     el.textContent = msg;
     el.className = ok
         ? 'px-4 py-3 rounded-xl text-sm font-medium bg-[#14331C] text-[#81C995] border border-[#1E4D2B]'
@@ -348,7 +376,16 @@ async function addAwgUser(ev) {
 
 async function toggleAwgUser(name) {
     const res = await fetch(`/amneziawg/api/toggle/${encodeURIComponent(name)}`, { method: 'POST' });
-    if (res.ok) window.location.reload();
+    if (!res.ok) { showAwgAlert('Toggle failed.', false); return; }
+    const data = await res.json().catch(() => ({}));
+    const btn = document.getElementById('awg-toggle-' + name);
+    if (btn && data && data.status) {
+        const isActive = data.status === 'active';
+        btn.classList.toggle('on', isActive);
+        btn.classList.toggle('off', !isActive);
+    } else {
+        window.location.reload();
+    }
 }
 
 async function deleteAwgUser(name) {
@@ -382,17 +419,38 @@ function fmtAwgBytes(b) {
     while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
     return (i === 0 ? v.toFixed(0) : v.toFixed(2)) + ' ' + u[i];
 }
+let awgPrevSample = {};
+let awgPrevTs = 0;
 setInterval(async () => {
     try {
         const res = await fetch('/amneziawg/api/traffic');
         if (!res.ok) return;
         const data = await res.json();
+        const now = Date.now() / 1000;
+        const dt = awgPrevTs ? Math.max(0.5, now - awgPrevTs) : 0;
         for (const [k, t] of Object.entries(data)) {
-            const dot = document.getElementById('dot-' + k);
-            if (dot) dot.className = 'inline-block w-2 h-2 rounded-full mr-2 ' + (t.online ? 'bg-[#81C995]' : 'bg-gray-600');
+            const onl = document.getElementById('awg-online-' + k);
+            if (onl) {
+                onl.className = t.online
+                    ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#14331C] text-[#81C995]'
+                    : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#2C2C2E] text-gray-400';
+                onl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${t.online ? 'bg-[#81C995]' : 'bg-gray-500'}"></span>${t.online ? 'Online' : 'Offline'}`;
+            }
+            const down = Number(t.down || 0);
+            const up = Number(t.up || 0);
             const tr = document.getElementById('traf-' + k);
-            if (tr) tr.textContent = `${fmtAwgBytes(t.down)} / ${fmtAwgBytes(t.up)}`;
+            if (tr) tr.textContent = fmtAwgBytes(down + up);
+            const sp = document.getElementById('awg-speed-' + k);
+            if (sp && dt > 0 && awgPrevSample[k]) {
+                const sd = Math.max(0, (down - awgPrevSample[k].down) / dt);
+                const su = Math.max(0, (up - awgPrevSample[k].up) / dt);
+                const active = sd > 1 || su > 1;
+                sp.className = active ? 'bf-speed-pill' : 'bf-speed-pill idle';
+                sp.textContent = active ? `↑ ${fmtAwgBytes(su)}/s / ↓ ${fmtAwgBytes(sd)}/s` : '—';
+            }
+            awgPrevSample[k] = { down, up };
         }
+        awgPrevTs = now;
     } catch (_) {}
 }, 3000);
 </script>
