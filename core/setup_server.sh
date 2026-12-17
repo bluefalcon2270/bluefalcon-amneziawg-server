@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon Server AmneziaWG — Dual-Stack Server Engine Installer
-# Version: v1.1
+# Version: v1.8
 # Usage: setup_server.sh [port|random] [dns1] [dns2] [stealth_mode] [i1_mode] [i1_sni] [regen_stealth]
 # ==============================================================================
 
@@ -204,6 +204,7 @@ echo -e "${CYAN}[*]${NC} Writing ${AWG_CONF} (UDP :${PORT}, Mode: ${ACTUAL_MODE}
     echo "[Interface]"
     echo "PrivateKey = ${SERVER_PRIV}"
     echo "ListenPort = ${PORT}"
+    echo "FwMark = 51820"
     printf '%s\n' "${STEALTH_LINES}"
 } > "${AWG_CONF}"
 chmod 600 "${AWG_CONF}"

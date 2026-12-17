@@ -173,6 +173,21 @@ def test_share_server_downloads_and_rejects_bad_tokens(tmp_path: Path):
         with urllib.request.urlopen(f"http://127.0.0.1:{port}{routes['User1']}", timeout=3) as resp:
             assert resp.status == 200
             assert b"Jc = 5" in resp.read()
+            assert 'filename="awg-user1.conf"' in resp.headers.get("Content-Disposition", "")
+
+        import re
+        from core.service import build_safe_conf_filename
+
+        for srv_name, usr in (
+            ("riga-2", "User1"),
+            ("BlueFalcon VPS (EU)", "My Long User Name 12345"),
+            ("helsinki-1", "User1"),
+        ):
+            fn = build_safe_conf_filename(srv_name, usr, tag="awg")
+            assert fn.endswith(".conf")
+            stem = fn[:-5]
+            assert 1 <= len(stem) <= 15
+            assert re.fullmatch(r"[a-z0-9_-]+", stem)
         with pytest.raises(urllib.error.HTTPError) as exc:
             urllib.request.urlopen(f"http://127.0.0.1:{port}/badtoken/User1.conf", timeout=3)
         assert exc.value.code == 404

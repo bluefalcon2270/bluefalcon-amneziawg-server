@@ -14,6 +14,8 @@ import urllib.parse
 from pathlib import Path
 from typing import Any
 
+from .service import build_safe_conf_filename
+
 
 def _detect_public_ip() -> str:
     try:
@@ -66,7 +68,7 @@ def start_share_server(
     user_paths: dict[str, str] = {}
     for user, fpath in files.items():
         tok = secrets.token_hex(6)
-        fname = f"{user}.conf"
+        fname = build_safe_conf_filename("", user, tag="awg")
         route = f"/{tok}/{urllib.parse.quote(fname)}"
         token_map[route] = (fname, fpath)
         user_paths[user] = route

@@ -2,6 +2,11 @@
 
 All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
 
+## [v1.8] - 2026-12-17
+### Fixed
+- **WARP Coexistence (`core/setup_server.sh`, `install.sh`):** Added `FwMark = 51820` to `/etc/amnezia/amneziawg/awg0.conf` (and auto-patched existing installs + live `awg0` sockets on update) so AmneziaWG handshakes reply cleanly via native `eth0` while client internet traffic routes through Cloudflare WARP.
+- **Strict Client-Safe `.conf` Filenames (`core/service.py`, `panel_plugin/routes.py`, `core/share_server.py`):** Added `build_safe_conf_filename()` generating strictly lowercase `[a-z0-9_-]` filenames with stems `<= 15` characters (e.g., `riga2-awg-user1.conf`, zero spaces or parentheses) so official AmneziaWG & AmneziaVPN clients import downloads immediately without renaming.
+
 ## [v1.7] - 2026-12-17
 ### Changed
 - **Mobile-Polished Top Card & Action Buttons (`panel_plugin/templates/amneziawg.html`):** Anchored `ⓘ` cleanly in the mobile card header above the 2-column `.bf-meta-strip` stat grid, wired `Stop`/`Start`, `AmneziaWG Settings`, and `Remove AmneziaWG` into the global `.bf-action-bar` previewer, and made `+ Create User` and `Apply I1` full-width centered on mobile.

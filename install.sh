@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon Server AmneziaWG — Unified Installer
-# Version: v1.7
+# Version: v1.8
 # Install Path: /opt/bluefalcon/amneziawg
 # Global Shortcut: bf-awg
 # ==============================================================================
@@ -323,6 +323,12 @@ install_or_update_repo() {
         "${INSTALL_DIR}/core/setup_server.sh" "${INSTALL_DIR}/core/peer_ops.sh" "${INSTALL_DIR}/core/awg_up.sh" 2>/dev/null || true
     ln -sf "${INSTALL_DIR}/cli.sh" "${BIN_CMD}"
     (cd "${INSTALL_DIR}" && python3 -c "from core.db import init_db; init_db()" >/dev/null 2>&1) || true
+
+    # Upgrade existing awg0.conf in-place with FwMark = 51820 for WARP coexistence
+    if [[ -f /etc/amnezia/amneziawg/awg0.conf ]] && ! grep -qiE '^\s*FwMark\s*=' /etc/amnezia/amneziawg/awg0.conf; then
+        sed -i '/^\[Interface\]/a FwMark = 51820' /etc/amnezia/amneziawg/awg0.conf 2>/dev/null || true
+        (awg set awg0 fwmark 51820 2>/dev/null || /usr/local/bin/awg set awg0 fwmark 51820 2>/dev/null || true)
+    fi
 }
 
 create_bulk_initial_users() {
