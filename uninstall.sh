@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon Server AmneziaWG — Unified Uninstaller
-# Version: v1.5
+# Version: v1.6
 # Removes AmneziaWG (awg0), /opt/bluefalcon/amneziawg & bf-awg without touching
 # WireGuard (wg0), WARP (wgcf), OpenVPN, Xray, or any other BlueFalcon tool.
 # ==============================================================================

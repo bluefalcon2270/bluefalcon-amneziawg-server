@@ -2,6 +2,10 @@
 
 All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
 
+## [v1.6] - 2026-12-17
+### Changed
+- **Short Header Title (`panel_plugin/templates/amneziawg.html`):** Shortened panel header title from `AmneziaWG Stealth VPN` to `AmneziaWG` for consistency across the suite.
+
 ## [v1.5] - 2026-12-17
 ### Changed
 - **Unified Top Summary Chips & Full-Width Layout (`panel_plugin/templates/amneziawg.html`):** Switched top status/mode/port/I1 readouts to unified `.bf-meta-chip` pills inside a full-width glass header card with an `ⓘ` info popover and matching `Stop`/`Start`, `AmneziaWG Settings`, and `Remove AmneziaWG` buttons.
