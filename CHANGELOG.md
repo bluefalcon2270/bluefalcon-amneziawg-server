@@ -2,6 +2,10 @@
 
 All notable changes to **BlueFalcon AmneziaWG Server** are documented here.
 
+## [v1.14] - 2026-12-18
+### Added
+- **DNS Preset Dropdown (`panel_plugin/templates/amneziawg.html`):** Added the standard DNS preset selector (`Cloudflare`, `Google`, `Quad9`, `OpenDNS`, `AdGuard`, plus `Custom DNS` revealing manual Primary/Secondary inputs) to both the initial Setup form and Settings modal, matching OpenVPN and WireGuard while preserving no-restart I1-only updates.
+
 ## [v1.13] - 2026-12-17
 ### Changed
 - **Local Workspace Layout:** Updated `.agents/AGENTS.md` and `tests/test_amneziawg_plugin.py` sibling `Panel` path to match `d:\Dev\Github\BlueFalcon\10- Server Suite\`.

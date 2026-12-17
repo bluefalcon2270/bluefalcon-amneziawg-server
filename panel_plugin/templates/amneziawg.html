@@ -203,7 +203,7 @@
         </div>
 
         <form onsubmit="submitAwgConfig(event, false)" class="space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-gray-400 mb-1.5">UDP Port (Random)</label>
                     <div class="bf-port-wrap">
@@ -214,12 +214,25 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-400 mb-1.5">Primary DNS</label>
-                    <input type="text" name="dns" value="1.1.1.1" required class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm">
+                    <label class="block text-xs font-semibold text-gray-400 mb-1.5">DNS</label>
+                    <select id="awg-install-dns-preset" onchange="onAwgDnsPresetChange('install')" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                        <option value="1.1.1.1|1.0.0.1" selected>Cloudflare</option>
+                        <option value="8.8.8.8|8.8.4.4">Google</option>
+                        <option value="9.9.9.9|149.112.112.112">Quad9</option>
+                        <option value="208.67.222.222|208.67.220.220">OpenDNS</option>
+                        <option value="94.140.14.14|94.140.15.15">AdGuard</option>
+                        <option value="custom">Custom DNS</option>
+                    </select>
+                </div>
+            </div>
+            <div id="awg-install-custom-dns" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1.5">Primary DNS IP</label>
+                    <input id="awg-install-dns1" type="text" name="dns" value="1.1.1.1" required placeholder="e.g. 1.1.1.1" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-400 mb-1.5">Secondary DNS</label>
-                    <input type="text" name="dns2" value="1.0.0.1" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm">
+                    <label class="block text-xs font-semibold text-gray-400 mb-1.5">Secondary DNS IP (Optional)</label>
+                    <input id="awg-install-dns2" type="text" name="dns2" value="1.0.0.1" placeholder="Leave blank to skip" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm">
                 </div>
             </div>
 
@@ -324,13 +337,29 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-400 mb-1">Primary DNS</label>
-                        <input type="text" name="dns" value="{{ awg.dns }}" required class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm">
+                    {% set awg_d2 = '' if awg.dns2 == 'None' else (awg.dns2 or '') %}
+                    {% set awg_dns_pair = (awg.dns or '') ~ '|' ~ awg_d2 %}
+                    {% set awg_dns_presets = ['1.1.1.1|1.0.0.1', '8.8.8.8|8.8.4.4', '9.9.9.9|149.112.112.112', '208.67.222.222|208.67.220.220', '94.140.14.14|94.140.15.15'] %}
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-gray-400 mb-1">DNS</label>
+                        <select id="awg-reconfig-dns-preset" onchange="onAwgDnsPresetChange('reconfig')" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                            <option value="1.1.1.1|1.0.0.1" {% if awg_dns_pair == '1.1.1.1|1.0.0.1' %}selected{% endif %}>Cloudflare</option>
+                            <option value="8.8.8.8|8.8.4.4" {% if awg_dns_pair == '8.8.8.8|8.8.4.4' %}selected{% endif %}>Google</option>
+                            <option value="9.9.9.9|149.112.112.112" {% if awg_dns_pair == '9.9.9.9|149.112.112.112' %}selected{% endif %}>Quad9</option>
+                            <option value="208.67.222.222|208.67.220.220" {% if awg_dns_pair == '208.67.222.222|208.67.220.220' %}selected{% endif %}>OpenDNS</option>
+                            <option value="94.140.14.14|94.140.15.15" {% if awg_dns_pair == '94.140.14.14|94.140.15.15' %}selected{% endif %}>AdGuard</option>
+                            <option value="custom" {% if awg_dns_pair not in awg_dns_presets %}selected{% endif %}>Custom DNS</option>
+                        </select>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-400 mb-1">Secondary DNS</label>
-                        <input type="text" name="dns2" value="{{ '' if awg.dns2 == 'None' else awg.dns2 }}" placeholder="Optional" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm">
+                    <div id="awg-reconfig-custom-dns" class="{% if awg_dns_pair in awg_dns_presets %}hidden{% endif %} sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Primary DNS IP</label>
+                            <input id="awg-reconfig-dns1" type="text" name="dns" value="{{ awg.dns }}" required placeholder="e.g. 1.1.1.1" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">Secondary DNS IP (Optional)</label>
+                            <input id="awg-reconfig-dns2" type="text" name="dns2" value="{{ awg_d2 }}" placeholder="Leave blank to skip" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm">
+                        </div>
                     </div>
                     <div>
                         <div class="flex items-center gap-1.5 mb-1">
@@ -727,6 +756,22 @@ document.addEventListener('keydown', (e) => {
         closeAwgQr();
     }
 });
+
+function onAwgDnsPresetChange(prefix) {
+    const sel = document.getElementById('awg-' + prefix + '-dns-preset');
+    const box = document.getElementById('awg-' + prefix + '-custom-dns');
+    const d1 = document.getElementById('awg-' + prefix + '-dns1');
+    const d2 = document.getElementById('awg-' + prefix + '-dns2');
+    if (!sel || !box) return;
+    if (sel.value === 'custom') {
+        box.classList.remove('hidden');
+    } else {
+        box.classList.add('hidden');
+        const parts = sel.value.split('|');
+        if (d1) d1.value = parts[0] || '';
+        if (d2) d2.value = parts[1] || '';
+    }
+}
 
 async function submitAwgConfig(ev, regen) {
     ev.preventDefault();
