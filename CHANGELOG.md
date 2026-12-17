@@ -2,6 +2,10 @@
 
 All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
 
+## [v1.5] - 2026-12-17
+### Changed
+- **Unified Top Summary Chips & Full-Width Layout (`panel_plugin/templates/amneziawg.html`):** Switched top status/mode/port/I1 readouts to unified `.bf-meta-chip` pills inside a full-width glass header card with an `ⓘ` info popover and matching `Stop`/`Start`, `AmneziaWG Settings`, and `Remove AmneziaWG` buttons.
+
 ## [v1.4] - 2026-12-17
 ### Changed
 - **Integrated Inside-Box Port Randomizer (`panel_plugin/templates/amneziawg.html`):** Moved the random-port refresh SVG icon inside the right edge of both deploy and settings UDP port inputs (`.bf-port-wrap` / `.bf-port-roll`) with smooth spin feedback.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon Server AmneziaWG — Unified Installer
-# Version: v1.4
+# Version: v1.5
 # Install Path: /opt/bluefalcon/amneziawg
 # Global Shortcut: bf-awg
 # ==============================================================================
