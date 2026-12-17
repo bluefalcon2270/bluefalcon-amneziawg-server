@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# BlueFalcon Server AmneziaWG — Unified Installer
-# Version: v1.11
+# BlueFalcon AmneziaWG Server — Unified Installer
+# Version: v1.12
 # Install Path: /opt/bluefalcon/amneziawg
 # Global Shortcut: bf-awg
 # ==============================================================================
 
 set -uo pipefail
 
-readonly AWG_REPO="https://github.com/bluefalcon2270/bluefalcon-server-amneziawg.git"
-readonly AWG_VERSION_URL="https://raw.githubusercontent.com/bluefalcon2270/bluefalcon-server-amneziawg/main/VERSION"
+readonly AWG_REPO="https://github.com/bluefalcon2270/bluefalcon-amneziawg-server.git"
+readonly AWG_VERSION_URL="https://raw.githubusercontent.com/bluefalcon2270/bluefalcon-amneziawg-server/main/VERSION"
 readonly INSTALL_DIR="/opt/bluefalcon/amneziawg"
 readonly BIN_CMD="/usr/local/bin/bf-awg"
 readonly PANEL_SERVICE="bluefalcon-panel"
@@ -117,7 +117,7 @@ if wg.is_file():
         r = c.execute("SELECT port, is_installed FROM settings WHERE id=1").fetchone()
         c.close()
         if r and int(r[1]) == 1 and int(r[0]) == port:
-            print(f"Port {port}/udp is already in use by BlueFalcon Server WireGuard.")
+            print(f"Port {port}/udp is already in use by BlueFalcon WireGuard Server.")
             sys.exit(1)
     except Exception:
         pass
@@ -129,7 +129,7 @@ if ovpn.is_file():
         r = c.execute("SELECT protocol, port, is_installed FROM settings WHERE id=1").fetchone()
         c.close()
         if r and int(r[2]) == 1 and str(r[0]).lower() == "udp" and int(r[1]) == port:
-            print(f"Port {port}/udp is already in use by BlueFalcon Server OpenVPN.")
+            print(f"Port {port}/udp is already in use by BlueFalcon OpenVPN Server.")
             sys.exit(1)
     except Exception:
         pass
@@ -311,6 +311,7 @@ install_or_update_repo() {
     mkdir -p /opt/bluefalcon
     if [[ -d "${INSTALL_DIR}/.git" ]]; then
         echo -e "${CYAN}[*]${NC} Updating ${INSTALL_DIR}..."
+        git -C "${INSTALL_DIR}" remote set-url origin "${AWG_REPO}" 2>/dev/null || true
         git -C "${INSTALL_DIR}" fetch --quiet origin main
         git -C "${INSTALL_DIR}" reset --hard --quiet origin/main
     else
@@ -391,7 +392,7 @@ main() {
             if version_gt "${latest_ver}" "${current_ver}"; then
                 echo ""
                 echo "=================================================="
-                echo "     🦅 BlueFalcon Server AmneziaWG (${current_ver})"
+                echo "     🦅 BlueFalcon AmneziaWG Server (${current_ver})"
                 echo "=================================================="
                 echo ""
                 echo "  Status          : Already installed"
@@ -399,7 +400,7 @@ main() {
                 echo "  Latest Version  : ${latest_ver}"
                 echo ""
                 local ans=""
-                read_tty "Update BlueFalcon Server AmneziaWG to ${latest_ver}? [Y/n]: " ans || exit 130
+                read_tty "Update BlueFalcon AmneziaWG Server to ${latest_ver}? [Y/n]: " ans || exit 130
                 if [[ "${ans,,}" == "n" || "${ans,,}" == "no" ]]; then
                     exec "${BIN_CMD}"
                 fi
@@ -409,7 +410,7 @@ main() {
         else
             echo ""
             echo "=================================================="
-            echo "     🦅 BlueFalcon Server AmneziaWG (${latest_ver})"
+            echo "     🦅 BlueFalcon AmneziaWG Server (${latest_ver})"
             echo "=================================================="
             echo ""
             echo "  Stealth AmneziaWG VPN (AWG 3.1/2.0/1.5) + QR"
@@ -417,7 +418,7 @@ main() {
             echo "  Path    : /opt/bluefalcon/amneziawg"
             echo ""
             local ans=""
-            read_tty "Install BlueFalcon Server AmneziaWG (${latest_ver})? [Y/n]: " ans || exit 130
+            read_tty "Install BlueFalcon AmneziaWG Server (${latest_ver})? [Y/n]: " ans || exit 130
             if [[ "${ans,,}" == "n" || "${ans,,}" == "no" ]]; then
                 echo -e "${YELLOW}[!] Cancelled.${NC}"
                 exit 0
@@ -456,7 +457,7 @@ main() {
 
     local installed_ver
     installed_ver="$(tr -d '[:space:]' < "${INSTALL_DIR}/VERSION" 2>/dev/null || echo "${latest_ver}")"
-    echo -e "${GREEN}[✔] BlueFalcon Server AmneziaWG (${installed_ver}) ready. Command: bf-awg${NC}"
+    echo -e "${GREEN}[✔] BlueFalcon AmneziaWG Server (${installed_ver}) ready. Command: bf-awg${NC}"
 
     if [[ "${BF_NONINTERACTIVE:-0}" != "1" ]]; then
         exec "${BIN_CMD}"

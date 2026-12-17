@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# BlueFalcon Server AmneziaWG — Dual-Stack Server Engine Installer
+# BlueFalcon AmneziaWG Server — Dual-Stack Server Engine Installer
 # Version: v1.8
 # Usage: setup_server.sh [port|random] [dns1] [dns2] [stealth_mode] [i1_mode] [i1_sni] [regen_stealth]
 # ==============================================================================
@@ -248,7 +248,7 @@ chmod +x "${SCRIPT_DIR}/awg_up.sh"
 
 cat > "${SERVICE_FILE}" <<EOF
 [Unit]
-Description=BlueFalcon Server AmneziaWG (awg0 Userspace Stealth Tunnel)
+Description=BlueFalcon AmneziaWG Server (awg0 Userspace Stealth Tunnel)
 After=network-online.target
 Wants=network-online.target
 

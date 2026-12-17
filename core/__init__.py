@@ -1,1 +1,1 @@
-"""BlueFalcon Server AmneziaWG core package."""
+"""BlueFalcon AmneziaWG Server core package."""

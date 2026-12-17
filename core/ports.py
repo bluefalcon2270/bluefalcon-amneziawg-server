@@ -1,4 +1,4 @@
-"""Cross-tool UDP port conflict detection and random free port picker for BlueFalcon Server AmneziaWG."""
+"""Cross-tool UDP port conflict detection and random free port picker for BlueFalcon AmneziaWG Server."""
 
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ def check_udp_port_conflict(
         "SELECT port, is_installed FROM settings WHERE id = 1",
     )
     if wg_row and int(wg_row[1]) == 1 and int(wg_row[0]) == int(port):
-        return f"Port {port}/udp is already in use by BlueFalcon Server WireGuard."
+        return f"Port {port}/udp is already in use by BlueFalcon WireGuard Server."
 
     ovpn_row = _read_sqlite_single(
         modules_root / "openvpn" / "data" / "openvpn.db",
@@ -84,7 +84,7 @@ def check_udp_port_conflict(
         and str(ovpn_row[0]).lower() == "udp"
         and int(ovpn_row[1]) == int(port)
     ):
-        return f"Port {port}/udp is already in use by BlueFalcon Server OpenVPN."
+        return f"Port {port}/udp is already in use by BlueFalcon OpenVPN Server."
 
     xui_conflict = _check_xui_udp_port(int(port), xui_db=xui_db)
     if xui_conflict:

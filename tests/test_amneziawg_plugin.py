@@ -1,4 +1,4 @@
-"""Unit and BlueFalcon Web Panel integration tests for BlueFalcon Server AmneziaWG."""
+"""Unit and BlueFalcon Web Panel integration tests for BlueFalcon AmneziaWG Server."""
 
 from __future__ import annotations
 

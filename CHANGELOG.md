@@ -1,7 +1,19 @@
 # Changelog
 
-All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
+All notable changes to **BlueFalcon AmneziaWG Server** are documented here.
 
+## [v1.12] - 2026-12-17
+### Added
+- **Editable Stealth Parameters (`core/stealth.py`, `panel_plugin/routes.py`, `amneziawg.html`):** Added `validate_stealth_params` / `randomize_stealth_field`, `POST /amneziawg/api/stealth/random`, and `POST /amneziawg/api/stealth`, plus a dedicated **Stealth Parameters** card inside the Settings modal with editable inputs (`Jc`, `Jmin`, `Jmax`, `S1–S4`, `H1–H4`, `HeaderProtectionKey`, `RandomTrailers`, `DisableCookies`), per-field info tips, inside-box randomize buttons, `Regen All Stealth`, and its own `Save & Apply`.
+- **Multi-Select & Bulk Actions:** Added row checkboxes, select-all toggle, `Actions` glass dropdown menu, and `POST /amneziawg/api/peers/batch` supporting Enable, Disable, Add Traffic (+GB), Set Traffic Limit, Set Expiry (Days), Reset Traffic, and Delete Selected.
+- **Unified Config Manager & Edit User Modals:** Added App QR / Download QR tabs (via temporary `/api/qr-dl-info` + `/qr-dl/<token>`), Copy Link, and Download `.conf` in one Config Manager modal, plus limits/reset/delete in one Edit User modal.
+- **Total/Remaining Duration (`core/db.py`):** Added `total_days` column and automatic migration so the `Time` column displays `remaining/total` (e.g. `29/30d`).
+### Changed
+- **Unified Settings Form:** Merged **Client-Side I1 Decoy** into the main Settings form with a single `Save & Apply` button (still calls `/api/i1` with no server restart when only I1 changed).
+- **9-Column Users Table & Right-Aligned Info Icon:** Adopted balanced 9-column layout (`Check`, `Config`, `Edit`, `User`, `Enabled`, `Status`, `Traffic`, `Time`, `Speed`) with zero clipping and moved the desktop hero info icon to the right of metadata chips.
+- **Ecosystem Rename:** Renamed repository, folder, and display name to **BlueFalcon AmneziaWG Server** (`bluefalcon-amneziawg-server`).
+### Fixed
+- **Zero-Padding Preservation (`core/stealth.py`):** Fixed `render_interface_stealth_lines` so explicit `0` values for `S3`/`S4` in AWG 2.0 or `Jc` are not replaced with defaults.
 ## [v1.11] - 2026-12-17
 ### Changed
 - **Zero-Shift Fixed Users Table & Sanaei-Style Traffic Capsule (`panel_plugin/templates/amneziawg.html`):** Switched the Users table to `.bf-users-table` (`table-layout: fixed` with locked `<colgroup>` widths), uniform-width `.bf-online-pill` and `.bf-speed-pill` badges (eliminating column jitter during live 3s polling), and the sleek single-row `.bf-traffic-pill` (`used` | smooth 8 px green/amber/red progress bar | `limit`).
@@ -58,7 +70,7 @@ All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
 
 ## [v1.0] - 2026-12-16
 ### Added
-- Initial standalone release of **BlueFalcon Server AmneziaWG** (`/opt/bluefalcon/amneziawg`, global CLI `bf-awg`, systemd service `bluefalcon-amneziawg`, isolated interface `awg0`, dual-stack subnet `10.99.0.0/24` + `fd99:bf:99::/64`).
+- Initial standalone release of **BlueFalcon AmneziaWG Server** (`/opt/bluefalcon/amneziawg`, global CLI `bf-awg`, systemd service `bluefalcon-amneziawg`, isolated interface `awg0`, dual-stack subnet `10.99.0.0/24` + `fd99:bf:99::/64`).
 - Automated userspace `amneziawg-go v3.1` + `amneziawg-tools` (`awg`) installer with isolated Go 1.25 build toolchain (zero DKMS/kernel-header failures on Debian 12/13 & Ubuntu 22.04/24.04).
 - All 3 official stealth modes selectable in CLI & Web Panel: **`AWG 3.1 (Max Stealth)`** (default), **`AWG 2.0 (Strong Stealth)`**, and **`AWG 1.5 (Universal)`**, with automatic collision-free parameter generation and 1-click regeneration.
 - Optional client-side **`I1` CPS Decoy** (`Off` default, genuine RFC 9001 **QUIC Initial + Custom SNI** generator, and **STUN / WebRTC**) updatable without restarting the server.

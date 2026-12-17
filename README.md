@@ -1,6 +1,6 @@
-# 🦅 BlueFalcon Server AmneziaWG
+# 🦅 BlueFalcon AmneziaWG Server
 
-![Version](https://img.shields.io/badge/Version-v1.11-007AFF?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v1.12-007AFF?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Ubuntu%20%7C%20Debian-orange?style=flat-square)
 ![Engine](https://img.shields.io/badge/Engine-AmneziaWG%20v3.1-34A853?style=flat-square)
 [![Part of BlueFalcon Server Suite](https://img.shields.io/badge/Part%20of-BlueFalcon%20Server%20Suite-1A2B4C?style=flat-square)](https://github.com/bluefalcon2270/bluefalcon-server-suite)
@@ -13,7 +13,7 @@ Standalone dual-stack **AmneziaWG** anti-DPI stealth VPN server, CLI manager (`b
 ## ⚡ Quick Install
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/bluefalcon2270/bluefalcon-server-amneziawg/main/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/bluefalcon2270/bluefalcon-amneziawg-server/main/install.sh)
 ```
 
 After installation, open the interactive CLI anytime with:
@@ -22,7 +22,7 @@ After installation, open the interactive CLI anytime with:
 bf-awg
 ```
 
-Or install directly from **BlueFalcon Web Panel** (`+ Add Module` → **Server AmneziaWG**) or **BlueFalcon Server Suite Hub** (`bf`).
+Or install directly from **BlueFalcon Web Panel** (`+ Add Module` → **AmneziaWG Server**) or **BlueFalcon Server Suite Hub** (`bf`).
 
 ---
 

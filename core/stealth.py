@@ -180,6 +180,223 @@ def generate_stealth_params(mode: str = DEFAULT_STEALTH_MODE) -> dict[str, Any]:
     }
 
 
+_H_MAX = 2_147_483_647
+
+
+def _parse_int_field(raw: Any, label: str) -> tuple[int | None, str | None]:
+    try:
+        s = str(raw).strip()
+        if not s:
+            raise ValueError
+        return int(s, 10), None
+    except (TypeError, ValueError):
+        return None, f"{label} must be a whole number."
+
+
+def _parse_h_interval(raw: Any, ranged: bool, label: str) -> tuple[tuple[int, int, str] | None, str | None]:
+    s = str(raw or "").strip()
+    if not s:
+        return None, f"{label} is required."
+    if ranged:
+        m = re.fullmatch(r"(\d+)\s*-\s*(\d+)", s)
+        if not m:
+            return None, f"{label} must be a range like 10000000-50000000 in AWG 2.0/3.1."
+        lo, hi = int(m.group(1), 10), int(m.group(2), 10)
+        if not (1 <= lo < hi <= _H_MAX):
+            return None, f"{label} range must satisfy 1 <= start < end <= {_H_MAX}."
+        return (lo, hi, f"{lo}-{hi}"), None
+    if not re.fullmatch(r"\d+", s):
+        return None, f"{label} must be a single positive integer in AWG 1.5."
+    val = int(s, 10)
+    if not (1 <= val <= _H_MAX):
+        return None, f"{label} must be between 1 and {_H_MAX}."
+    return (val, val, str(val)), None
+
+
+def _norm_on_off(raw: Any, default: str = "off") -> str:
+    if raw is None or str(raw).strip() == "":
+        return default
+    return "on" if str(raw).strip().lower() in {"on", "1", "true", "yes"} else "off"
+
+
+def validate_stealth_params(
+    payload: dict[str, Any],
+    mode: str | None = None,
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Validate and normalize user-edited AmneziaWG stealth parameters against the spec."""
+    m = normalize_stealth_mode(mode or payload.get("stealth_mode"))
+    jc, err = _parse_int_field(payload.get("jc"), "Jc")
+    if err or jc is None or not (0 <= jc <= 128):
+        return None, err or "Jc must be between 0 and 128."
+    jmin, err = _parse_int_field(payload.get("jmin"), "Jmin")
+    if err or jmin is None or not (8 <= jmin <= 1280):
+        return None, err or "Jmin must be between 8 and 1280."
+    jmax, err = _parse_int_field(payload.get("jmax"), "Jmax")
+    if err or jmax is None or not (8 <= jmax <= 1280):
+        return None, err or "Jmax must be between 8 and 1280."
+    if jmin >= jmax:
+        return None, "Jmin must be strictly smaller than Jmax."
+
+    s1, err = _parse_int_field(payload.get("s1"), "S1")
+    if err or s1 is None:
+        return None, err
+    s2, err = _parse_int_field(payload.get("s2"), "S2")
+    if err or s2 is None:
+        return None, err
+
+    random_trailers = "off"
+    disable_cookies = "off"
+    hp_key = ""
+
+    if m == "awg31":
+        s3, err = _parse_int_field(payload.get("s3"), "S3")
+        if err or s3 is None:
+            return None, err
+        s4, err = _parse_int_field(payload.get("s4"), "S4")
+        if err or s4 is None:
+            return None, err
+        random_trailers = _norm_on_off(payload.get("random_trailers"), "on")
+        disable_cookies = _norm_on_off(payload.get("disable_cookies"), "on")
+        for lbl, sv in (("S1", s1), ("S2", s2), ("S3", s3), ("S4", s4)):
+            if not (12 <= sv <= 1132):
+                return None, f"{lbl} must be between 12 and 1132 in AWG 3.1."
+        if random_trailers == "on" and not (s1 == s2 == s3 == s4):
+            return None, "In AWG 3.1 with RandomTrailers enabled, S1–S4 must all be equal."
+        raw_hp = str(payload.get("header_protection_key") or "").strip()
+        if not raw_hp:
+            return None, "HeaderProtectionKey is required in AWG 3.1 (32-byte base64)."
+        try:
+            decoded = base64.b64decode(raw_hp, validate=True)
+        except Exception:
+            return None, "HeaderProtectionKey must be valid base64."
+        if len(decoded) != 32:
+            return None, "HeaderProtectionKey must decode to exactly 32 bytes (44 base64 chars)."
+        hp_key = base64.b64encode(decoded).decode("ascii")
+    elif m == "awg20":
+        for lbl, sv in (("S1", s1), ("S2", s2)):
+            if not (15 <= sv <= 1132):
+                return None, f"{lbl} must be between 15 and 1132 in AWG 2.0."
+        if s1 == s2 or s1 + 56 == s2 or s2 + 56 == s1:
+            return None, "S1 and S2 must not be equal and must not differ by 56."
+        s3, err = _parse_int_field(payload.get("s3"), "S3")
+        if err or s3 is None or not (0 <= s3 <= 1132):
+            return None, err or "S3 must be between 0 and 1132 in AWG 2.0."
+        s4, err = _parse_int_field(payload.get("s4"), "S4")
+        if err or s4 is None or not (0 <= s4 <= 1132):
+            return None, err or "S4 must be between 0 and 1132 in AWG 2.0."
+    else:
+        for lbl, sv in (("S1", s1), ("S2", s2)):
+            if not (15 <= sv <= 1132):
+                return None, f"{lbl} must be between 15 and 1132 in AWG 1.5."
+        if s1 == s2 or s1 + 56 == s2 or s2 + 56 == s1:
+            return None, "S1 and S2 must not be equal and must not differ by 56."
+        s3 = 0
+        s4 = 0
+
+    ranged = m in {"awg20", "awg31"}
+    intervals: list[tuple[str, int, int, str]] = []
+    for key in ("h1", "h2", "h3", "h4"):
+        parsed, err = _parse_h_interval(payload.get(key), ranged, key.upper())
+        if err or parsed is None:
+            return None, err
+        intervals.append((key, parsed[0], parsed[1], parsed[2]))
+    for i in range(4):
+        for j in range(i + 1, 4):
+            k1, lo1, hi1, _ = intervals[i]
+            k2, lo2, hi2, _ = intervals[j]
+            if not (hi1 < lo2 or hi2 < lo1):
+                return None, f"{k1.upper()} and {k2.upper()} must not overlap."
+
+    cleaned: dict[str, Any] = {
+        "stealth_mode": m,
+        "jc": jc,
+        "jmin": jmin,
+        "jmax": jmax,
+        "s1": s1,
+        "s2": s2,
+        "s3": s3,
+        "s4": s4,
+        "header_protection_key": hp_key,
+        "random_trailers": random_trailers,
+        "disable_cookies": disable_cookies,
+    }
+    for key, _, _, norm in intervals:
+        cleaned[key] = norm
+    return cleaned, None
+
+
+def randomize_stealth_field(
+    field: str,
+    mode: str = DEFAULT_STEALTH_MODE,
+    current: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Generate a fresh spec-compliant random value for a single stealth field (or `all`)."""
+    m = normalize_stealth_mode(mode)
+    f = (field or "").strip().lower()
+    cur = dict(current or {})
+
+    if f == "all":
+        return generate_stealth_params(m)
+    if f == "jc":
+        return {"jc": _rand_int(4, 8)}
+    if f == "jmin":
+        cur_max, _ = _parse_int_field(cur.get("jmax"), "Jmax")
+        hi = min(64, cur_max - 1) if (cur_max and cur_max > 8) else 64
+        if hi < 40:
+            val = _rand_int(8, max(8, hi))
+            return {"jmin": val}
+        return {"jmin": _rand_int(40, hi)}
+    if f == "jmax":
+        cur_min, _ = _parse_int_field(cur.get("jmin"), "Jmin")
+        lo = max(720, cur_min + 1) if (cur_min and cur_min < 1280) else 720
+        hi = max(lo, 1000) if lo <= 1000 else 1280
+        return {"jmax": _rand_int(lo, hi)}
+    if f in {"s1", "s2", "s3", "s4"}:
+        if m == "awg31":
+            rt = _norm_on_off(cur.get("random_trailers"), "on")
+            pad = _rand_int(16, 48)
+            if rt == "on":
+                return {"s1": pad, "s2": pad, "s3": pad, "s4": pad}
+            return {f: pad}
+        if f in {"s1", "s2"}:
+            other_key = "s2" if f == "s1" else "s1"
+            other, _ = _parse_int_field(cur.get(other_key), other_key.upper())
+            for _ in range(100):
+                cand = _rand_int(15, 130)
+                if other is None or (cand != other and cand + 56 != other and other + 56 != cand):
+                    return {f: cand}
+            return {f: 24 if other != 24 else 40}
+        if m == "awg20":
+            return {f: _rand_int(8, 56 if f == "s3" else 32)}
+        return {f: 0}
+    if f in {"h1", "h2", "h3", "h4"}:
+        ranged = m in {"awg20", "awg31"}
+        others: list[tuple[int, int]] = []
+        for k in ("h1", "h2", "h3", "h4"):
+            if k == f:
+                continue
+            parsed, _ = _parse_h_interval(cur.get(k), ranged, k.upper())
+            if parsed is not None:
+                others.append((parsed[0], parsed[1]))
+        for _ in range(200):
+            if ranged:
+                span = _rand_int(25_000_000, 180_000_000)
+                start = _rand_int(10_000_000, 2_100_000_000 - span)
+                lo, hi, val = start, start + span, f"{start}-{start + span}"
+            else:
+                v = _rand_int(10_000_000, 2_100_000_000)
+                lo, hi, val = v, v, str(v)
+            if all(hi < olo or ohi < lo for olo, ohi in others):
+                return {f: val}
+        h1, h2, h3, h4 = _generate_distinct_h_values(ranged=ranged)
+        return {"h1": h1, "h2": h2, "h3": h3, "h4": h4}
+    if f == "header_protection_key":
+        if m == "awg31":
+            return {"header_protection_key": base64.b64encode(secrets.token_bytes(32)).decode("ascii")}
+        return {"header_protection_key": ""}
+    raise ValueError(f"Unknown stealth field: {field}")
+
+
 # ---------------------------------------------------------------------------
 # Pure-Python AES-128-GCM + HKDF-SHA256 for genuine RFC 9001 QUIC v1 Initial I1
 # ---------------------------------------------------------------------------
@@ -405,16 +622,20 @@ def build_i1_value(i1_mode: str = DEFAULT_I1_MODE, i1_sni: str = DEFAULT_I1_SNI)
 def render_interface_stealth_lines(settings: dict[str, Any], is_client: bool = False) -> list[str]:
     """Render exact `awg` `[Interface]` stealth lines for either server (`awg0.conf`) or client `.conf`."""
     mode = normalize_stealth_mode(settings.get("stealth_mode"))
+    def _int_or(key: str, default: int) -> int:
+        v = settings.get(key)
+        return default if (v is None or v == "") else int(v)
+
     lines = [
-        f"Jc = {int(settings.get('jc') or 5)}",
-        f"Jmin = {int(settings.get('jmin') or 48)}",
-        f"Jmax = {int(settings.get('jmax') or 900)}",
-        f"S1 = {int(settings.get('s1') or 24)}",
-        f"S2 = {int(settings.get('s2') or 24)}",
+        f"Jc = {_int_or('jc', 5)}",
+        f"Jmin = {_int_or('jmin', 48)}",
+        f"Jmax = {_int_or('jmax', 900)}",
+        f"S1 = {_int_or('s1', 24)}",
+        f"S2 = {_int_or('s2', 24)}",
     ]
     if mode in {"awg20", "awg31"}:
-        lines.append(f"S3 = {int(settings.get('s3') or 24)}")
-        lines.append(f"S4 = {int(settings.get('s4') or 24)}")
+        lines.append(f"S3 = {_int_or('s3', 24)}")
+        lines.append(f"S4 = {_int_or('s4', 24)}")
     lines.extend(
         [
             f"H1 = {settings.get('h1') or '100000000'}",

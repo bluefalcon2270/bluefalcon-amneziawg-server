@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# BlueFalcon Server AmneziaWG — Standalone CLI (bf-awg)
-# Version: v1.11
+# BlueFalcon AmneziaWG Server — Standalone CLI (bf-awg)
+# Version: v1.12
 # Install Path: /opt/bluefalcon/amneziawg
 # Global Shortcut: bf-awg
 # ==============================================================================
@@ -11,7 +11,7 @@ set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 readonly SCRIPT_DIR
 readonly INSTALL_DIR="/opt/bluefalcon/amneziawg"
-readonly AWG_VERSION_URL="https://raw.githubusercontent.com/bluefalcon2270/bluefalcon-server-amneziawg/main/VERSION"
+readonly AWG_VERSION_URL="https://raw.githubusercontent.com/bluefalcon2270/bluefalcon-amneziawg-server/main/VERSION"
 readonly SERVICE_NAME="bluefalcon-amneziawg"
 
 if [[ -f "${SCRIPT_DIR}/VERSION" ]]; then
@@ -565,7 +565,7 @@ action_update() {
     local latest_ver=""
     latest_ver="$(curl -fsSL --max-time 4 "${AWG_VERSION_URL}?t=$(date +%s)" 2>/dev/null | tr -d '[:space:]' || echo "${AWG_VERSION}")"
     echo "=================================================="
-    echo "     🦅 BlueFalcon Server AmneziaWG (${AWG_VERSION})"
+    echo "     🦅 BlueFalcon AmneziaWG Server (${AWG_VERSION})"
     echo "=================================================="
     echo ""
     echo "  Status          : Already installed"
@@ -574,7 +574,7 @@ action_update() {
     echo ""
     IN_ACTION=1
     local ans=""
-    if ! read_tty "Update BlueFalcon Server AmneziaWG to ${latest_ver}? [Y/n]: " ans; then
+    if ! read_tty "Update BlueFalcon AmneziaWG Server to ${latest_ver}? [Y/n]: " ans; then
         IN_ACTION=0
         return
     fi
@@ -626,7 +626,7 @@ main_menu() {
         users_info="$(cd "${SCRIPT_DIR}" && python3 -c "from core.db import list_peers; ps=list_peers(); act=sum(1 for p in ps if p['status']=='active'); print(f'{len(ps)} ({act} active)')" 2>/dev/null || echo '0 (0 active)')"
 
         echo "=================================================="
-        echo "     🦅 BlueFalcon Server AmneziaWG (${AWG_VERSION})"
+        echo "     🦅 BlueFalcon AmneziaWG Server (${AWG_VERSION})"
         echo "=================================================="
         echo ""
         echo -e "  Status  : ${st_label}"

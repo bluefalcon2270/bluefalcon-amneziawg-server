@@ -1,4 +1,4 @@
-"""1-minute user expiry & data-limit enforcer for BlueFalcon Server AmneziaWG (cron-safe)."""
+"""1-minute user expiry & data-limit enforcer for BlueFalcon AmneziaWG Server (cron-safe)."""
 
 from __future__ import annotations
 
