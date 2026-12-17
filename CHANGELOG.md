@@ -2,6 +2,10 @@
 
 All notable changes to **BlueFalcon AmneziaWG Server** are documented here.
 
+## [v1.13] - 2026-12-17
+### Changed
+- **Local Workspace Layout:** Updated `.agents/AGENTS.md` and `tests/test_amneziawg_plugin.py` sibling `Panel` path to match `d:\Dev\Github\BlueFalcon\10- Server Suite\`.
+
 ## [v1.12] - 2026-12-17
 ### Added
 - **Editable Stealth Parameters (`core/stealth.py`, `panel_plugin/routes.py`, `amneziawg.html`):** Added `validate_stealth_params` / `randomize_stealth_field`, `POST /amneziawg/api/stealth/random`, and `POST /amneziawg/api/stealth`, plus a dedicated **Stealth Parameters** card inside the Settings modal with editable inputs (`Jc`, `Jmin`, `Jmax`, `S1–S4`, `H1–H4`, `HeaderProtectionKey`, `RandomTrailers`, `DisableCookies`), per-field info tips, inside-box randomize buttons, `Regen All Stealth`, and its own `Save & Apply`.

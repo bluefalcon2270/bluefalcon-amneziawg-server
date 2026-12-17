@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 AWG_REPO = Path(__file__).resolve().parent.parent
-PANEL_REPO = AWG_REPO.parent / "15- BlueFalcon Server Panel"
+PANEL_REPO = AWG_REPO.parent / "Panel"
 
 sys.path.insert(0, str(AWG_REPO))
 
@@ -215,7 +215,7 @@ def test_manifest_and_panel_mount(tmp_path: Path):
     assert manifest["icon"] == "lock"
 
     if not PANEL_REPO.is_dir():
-        pytest.skip("Sibling 15- BlueFalcon Server Panel repo not found.")
+        pytest.skip("Sibling Panel repo not found.")
 
     sys.path.insert(0, str(PANEL_REPO))
     from app import create_app
