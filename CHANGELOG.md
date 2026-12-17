@@ -2,6 +2,10 @@
 
 All notable changes to **BlueFalcon Server AmneziaWG** are documented here.
 
+## [v1.4] - 2026-12-17
+### Changed
+- **Integrated Inside-Box Port Randomizer (`panel_plugin/templates/amneziawg.html`):** Moved the random-port refresh SVG icon inside the right edge of both deploy and settings UDP port inputs (`.bf-port-wrap` / `.bf-port-roll`) with smooth spin feedback.
+
 ## [v1.3] - 2026-12-17
 ### Changed
 - **3X-UI–Style Client Management Table (`panel_plugin/templates/amneziawg.html`):** Upgraded the Users table to match 3X-UI (`Actions` aligned icon buttons on left fixing the `.conf` misalignment, instant `Enabled` toggle, `Online` pill, `Client` + Tunnel IP, `Traffic`, live `Speed` pill, and `Duration` badge `∞`/`30d`), added `ⓘ` info popover, and routed alerts through global floating toasts.
