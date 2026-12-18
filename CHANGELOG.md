@@ -2,6 +2,10 @@
 
 All notable changes to **BlueFalcon AmneziaWG Server** are documented here.
 
+## [v1.15] - 2026-12-19
+### Fixed
+- **Truncated `PUBKEY=` Bug Breaking Live Traffic & Status (`install.sh`, `cli.sh`, `core/db.py`, `core/service.py`, `core/expiry.py`):** Replaced `awk -F=` (which stripped the trailing `=` from 44-char base64 WireGuard/AmneziaWG public keys on bulk-installed and CLI-created users, causing `Status` to stay `Offline` and `Traffic` to stay `0 B`) with `sed -n 's/^PUBKEY=//p'`, added automatic DB self-healing for already-created peers in `init_db()`, and added regression test `test_truncated_pub_key_auto_heal_and_traffic_match`.
+
 ## [v1.14] - 2026-12-18
 ### Added
 - **DNS Preset Dropdown (`panel_plugin/templates/amneziawg.html`):** Added the standard DNS preset selector (`Cloudflare`, `Google`, `Quad9`, `OpenDNS`, `AdGuard`, plus `Custom DNS` revealing manual Primary/Secondary inputs) to both the initial Setup form and Settings modal, matching OpenVPN and WireGuard while preserving no-restart I1-only updates.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon AmneziaWG Server — Standalone CLI (bf-awg)
-# Version: v1.14
+# Version: v1.15
 # Install Path: /opt/bluefalcon/amneziawg
 # Global Shortcut: bf-awg
 # ==============================================================================
@@ -218,9 +218,9 @@ PY
 )" || { echo -e "  ${RED}[✖] Failed to add user to database.${NC}"; pause_prompt; return; }
 
     IFS='|' read -r name u_v4 u_v6 <<< "${peer_out}"
-    pubkey="$(bash "${SCRIPT_DIR}/core/peer_ops.sh" add_peer "${name}" "${u_v4}" "${u_v6}" 2>/dev/null | awk -F= '/^PUBKEY=/{print $2}')"
+    pubkey="$(bash "${SCRIPT_DIR}/core/peer_ops.sh" add_peer "${name}" "${u_v4}" "${u_v6}" 2>/dev/null | sed -n 's/^PUBKEY=//p' | head -n1)"
     if [[ -n "${pubkey}" ]]; then
-        (cd "${SCRIPT_DIR}" && python3 -c "from core.db import set_peer_pub_key; set_peer_pub_key('${name}', '${pubkey}')")
+        (cd "${SCRIPT_DIR}" && python3 -c "import sys; from core.db import set_peer_pub_key; set_peer_pub_key(sys.argv[1], sys.argv[2])" "${name}" "${pubkey}")
         echo -e "  ${GREEN}[✔] User '${name}' created (${u_v4}).${NC}"
         echo -e "  Config saved to: ${SCRIPT_DIR}/configs/${name}.conf"
     else

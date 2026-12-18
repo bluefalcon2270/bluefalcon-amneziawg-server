@@ -278,3 +278,37 @@ def test_manifest_and_panel_mount(tmp_path: Path):
     assert lim.status_code == 200 and lim.get_json()["user"]["data_limit_bytes"] == 40 * 1024**3
     rst = client.post("/amneziawg/api/peers/Team1/reset-traffic")
     assert rst.status_code == 200
+
+
+def test_truncated_pub_key_auto_heal_and_traffic_match(tmp_path: Path):
+    import sqlite3
+    import time
+
+    from core.db import add_peer, get_peer, init_db
+    from core.service import collect_peer_traffic
+
+    db_path = tmp_path / "data" / "amneziawg.db"
+    trunc_key = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/abcde"  # 43 chars (missing '=')
+    full_key = trunc_key + "="
+    add_peer("Blue1", pub_key=trunc_key, db_path=db_path)
+
+    # Simulate legacy DB row stored without trailing '='
+    conn = sqlite3.connect(str(db_path))
+    conn.execute("UPDATE peers SET pub_key = ? WHERE system_name = 'Blue1'", (trunc_key,))
+    conn.commit()
+    conn.close()
+
+    # init_db() auto-heals the 43-char base64 key back to 44 chars with '='
+    init_db(db_path)
+    healed = get_peer("Blue1", db_path=db_path)
+    assert healed is not None and healed["pub_key"] == full_key
+
+    # Live dump with full 44-char key now matches status + traffic cleanly
+    traffic = collect_peer_traffic(
+        db_path=db_path,
+        live_dump={full_key: {"handshake": int(time.time()), "rx": 2048, "tx": 8192}},
+    )
+    assert traffic["Blue1"]["online"] is True
+    assert traffic["Blue1"]["down"] == 8192
+    assert traffic["Blue1"]["up"] == 2048
+    assert traffic["Blue1"]["total"] == 10240

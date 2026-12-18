@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon AmneziaWG Server — Unified Installer
-# Version: v1.14
+# Version: v1.15
 # Install Path: /opt/bluefalcon/amneziawg
 # Global Shortcut: bf-awg
 # ==============================================================================
@@ -353,9 +353,9 @@ except Exception:
 PY
 )" || { echo -e "  ${YELLOW}[!]${NC} Skipped '${uname}' (already exists or invalid)."; continue; }
         IFS='|' read -r uname u_v4 u_v6 <<< "${peer_out}"
-        pubkey="$(bash "${INSTALL_DIR}/core/peer_ops.sh" add_peer "${uname}" "${u_v4}" "${u_v6}" 2>/dev/null | awk -F= '/^PUBKEY=/{print $2}')"
+        pubkey="$(bash "${INSTALL_DIR}/core/peer_ops.sh" add_peer "${uname}" "${u_v4}" "${u_v6}" 2>/dev/null | sed -n 's/^PUBKEY=//p' | head -n1)"
         if [[ -n "${pubkey}" ]]; then
-            (cd "${INSTALL_DIR}" && python3 -c "from core.db import set_peer_pub_key; set_peer_pub_key('${uname}', '${pubkey}')")
+            (cd "${INSTALL_DIR}" && python3 -c "import sys; from core.db import set_peer_pub_key; set_peer_pub_key(sys.argv[1], sys.argv[2])" "${uname}" "${pubkey}")
             echo -e "  ${GREEN}[✔]${NC} Created user ${uname} (${u_v4})"
             ((created++))
         else
