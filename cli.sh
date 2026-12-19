@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # BlueFalcon AmneziaWG Server — Standalone CLI (bf-awg)
-# Version: v1.15
+# Version: v1.16
 # Install Path: /opt/bluefalcon/amneziawg
 # Global Shortcut: bf-awg
 # ==============================================================================

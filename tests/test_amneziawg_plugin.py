@@ -279,6 +279,18 @@ def test_manifest_and_panel_mount(tmp_path: Path):
     rst = client.post("/amneziawg/api/peers/Team1/reset-traffic")
     assert rst.status_code == 200
 
+    # Public read-only status page & search/filter UI
+    cfg_dir = tmp_path / "configs"
+    cfg_dir.mkdir(exist_ok=True)
+    (cfg_dir / "Team1.conf").write_text("[Interface]\nPrivateKey = y\n", encoding="utf-8")
+    qinfo = client.get("/amneziawg/api/qr-dl-info/Team1").get_json()
+    assert qinfo["ok"] is True and "/amneziawg/status/" in qinfo["status_url"]
+    tok = qinfo["status_url"].split("/amneziawg/status/")[1]
+    anon = app.test_client()
+    st = anon.get(f"/amneziawg/status/{tok}")
+    assert st.status_code == 200 and b"Team1" in st.data
+    assert anon.get("/amneziawg/status/bad-tok").status_code == 404
+
 
 def test_truncated_pub_key_auto_heal_and_traffic_match(tmp_path: Path):
     import sqlite3
